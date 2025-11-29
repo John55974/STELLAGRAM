@@ -1,0 +1,100 @@
+<!-- payment.html -->
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment — STELLAGRAM</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="pay-wrap">
+
+    <h1 class="pay-title">Payment Checkout 💰</h1>
+
+    <div class="pay-box">
+
+        <h2 class="section-title">Order Summary</h2>
+
+        <p class="summary-text">
+            <span>Service:</span> <span id="service-name">—</span>
+        </p>
+
+        <p class="summary-text">
+            <span>Quantity:</span> <span id="service-amount">—</span>
+        </p>
+
+        <p class="summary-text">
+            <span>Total Price:</span> <span id="service-price">—</span>
+        </p>
+
+        <div class="line"></div>
+
+        <h2 class="section-title">Pay with TON</h2>
+
+        <p class="summary-text">
+            Send TON to the address below to complete the payment.
+        </p>
+
+        <div class="wallet-box">
+            <input id="ton-address" class="wallet-input" value="EQBf_example_wallet_address" readonly>
+            <button onclick="copyAddress()" class="copy-btn">Copy</button>
+        </div>
+
+        <div class="qr-area">
+            <img src="qr.png" alt="QR Code" class="qr-img">
+        </div>
+
+        <button class="confirm-btn" onclick="finishPayment()">I have paid</button>
+    </div>
+
+</div>
+
+
+<script>
+// ===============================
+// Load Order Data from Previous Page
+// ===============================
+
+// انت ممكن تحفظ البيانات في localStorage من location.html
+const service = localStorage.getItem("order_service") || "Telegram Stars";
+const amount = localStorage.getItem("order_amount") || "—";
+const price  = localStorage.getItem("order_price") || "—";
+
+document.getElementById("service-name").innerText = service;
+document.getElementById("service-amount").innerText = amount;
+document.getElementById("service-price").innerText = price;
+
+
+// ===============================
+// Copy TON Address
+// ===============================
+function copyAddress() {
+    const inp = document.getElementById("ton-address");
+    inp.select();
+    inp.setSelectionRange(0, 9999);
+    navigator.clipboard.writeText(inp.value);
+
+    alert("Copied TON Address");
+}
+
+
+// ===============================
+// Confirm Payment
+// ===============================
+function finishPayment() {
+    alert("Payment received! Redirecting...");
+
+    // هنا تقدر تنادي backend علشان يتحقق من الدفع بالـ TON
+    // وبعدها تحويل المستخدم
+    setTimeout(() => {
+        window.location.href = "location.html";
+    }, 1200);
+}
+
+</script>
+
+</body>
+</html>

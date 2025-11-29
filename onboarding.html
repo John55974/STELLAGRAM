@@ -1,0 +1,158 @@
+<!-- onboarding.html -->
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Onboarding — STELLAGRAM</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+
+<body>
+
+    <div class="onboard-wrap">
+
+        <!-- Step 1 -->
+        <h1>Step 1 — Login via Telegram</h1>
+        <div class="step-card">
+            <input id="tg-phone" placeholder="Enter phone number (مثال: +201xxxxxxxxx)" />
+
+            <button id="send-code">ارسال كود</button>
+
+            <div id="code-area" style="display:none; margin-top:12px;">
+                <input id="tg-code" placeholder="ادخل الكود" />
+                <button id="verify-code">تحقق</button>
+            </div>
+
+            <p id="tg-msg" class="msg"></p>
+        </div>
+
+        <!-- Step 2 -->
+        <h1>Step 2 — Connect TON Wallet</h1>
+        <div class="step-card">
+            <button id="connect-wallet">Connect Wallet</button>
+            <p id="wallet-msg" class="msg"></p>
+        </div>
+
+        <!-- Step 3 -->
+        <h1>Step 3 — Finish</h1>
+        <div class="step-card">
+            <button id="finish-btn" disabled>Continue to Website</button>
+        </div>
+
+    </div>
+
+
+<script>
+// ========== Step 1: Telegram Login ==========
+
+const sendBtn = document.getElementById("send-code");
+const verifyBtn = document.getElementById("verify-code");
+const codeArea = document.getElementById("code-area");
+const tgMsg = document.getElementById("tg-msg");
+
+sendBtn.onclick = () => {
+    const phone = document.getElementById("tg-phone").value.trim();
+
+    if (!phone) {
+        tgMsg.style.color = "red";
+        tgMsg.innerText = "ادخل رقم الهاتف أولاً";
+        return;
+    }
+
+    tgMsg.style.color = "lightgreen";
+    tgMsg.innerText = "✔️ تم ارسال الكود (محاكاة). الكود هو 12345";
+
+    codeArea.style.display = "block";
+};
+
+verifyBtn.onclick = () => {
+    const code = document.getElementById("tg-code").value.trim();
+
+    if (code === "12345") {
+        localStorage.setItem("user_logged_in", "true");
+
+        tgMsg.style.color = "lightgreen";
+        tgMsg.innerText = "✔️ تم تسجيل الدخول بنجاح";
+
+        updateFinishButton();
+    } else {
+        tgMsg.style.color = "red";
+        tgMsg.innerText = "❌ الكود خطأ — جرب 12345 (محاكاة)";
+    }
+};
+
+
+// ========== Step 2: Connect Wallet ==========
+
+document.getElementById("connect-wallet").onclick = async () => {
+    const walletName = prompt("اختر محفظة (محاكاة): TON Wallet / MyTonWallet / أي اسم");
+
+    if (!walletName) return;
+
+    localStorage.setItem("wallet_connected", "true");
+    localStorage.setItem("wallet_name", walletName);
+
+    const walletMsg = document.getElementById("wallet-msg");
+    walletMsg.style.color = "lightgreen";
+    walletMsg.innerText = "✔️ محفظة مرتبطة: " + walletName;
+
+    updateFinishButton();
+};
+
+
+// ========== Step 3: Enable Continue Button ==========
+
+function updateFinishButton() {
+    const finish = document.getElementById("finish-btn");
+
+    const logged = localStorage.getItem("user_logged_in") === "true";
+    const wallet = localStorage.getItem("wallet_connected") === "true";
+
+    if (logged && wallet) {
+        finish.disabled = false;
+        finish.style.background = "#1da1f2";
+    } else {
+        finish.disabled = true;
+        finish.style.background = "#666";
+    }
+}
+
+document.getElementById("finish-btn").onclick = () => {
+    window.location.href = "location.html";
+};
+
+
+// ========== Page Load Logic ==========
+
+window.addEventListener("load", () => {
+
+    if (localStorage.getItem("user_logged_in") === "true") {
+        tgMsg.style.color = "lightgreen";
+        tgMsg.innerText = "✔️ حسابك مسجل بالفعل";
+        codeArea.style.display = "none";
+    }
+
+    if (localStorage.getItem("wallet_connected") === "true") {
+        document.getElementById("wallet-msg").style.color = "lightgreen";
+        document.getElementById("wallet-msg").innerText =
+            "✔️ محفظة: " + (localStorage.getItem("wallet_name") || "Wallet");
+    }
+
+    updateFinishButton();
+
+    // Auto-scroll based on hash
+    const hash = window.location.hash;
+    if (hash === "#telegram") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    if (hash === "#wallet") {
+        window.scrollTo({ top: 500, behavior: "smooth" });
+    }
+});
+
+</script>
+
+</body>
+</html>
+

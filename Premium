@@ -1,0 +1,7 @@
+<label class="label">Choose recipient</label>
+
+<div class="search-box2">
+    <span class="search-icon2">🔍</span>
+    <input type="text" placeholder="Enter Telegram username...">
+    <a class="buy-self">Buy for myself</a>
+</div>

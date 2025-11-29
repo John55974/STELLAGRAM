@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <style>
+        body { background:#0b1628; color:white; font-family:Arial; padding:30px; }
+        input,button { padding:12px; width: 100%; margin-top:10px; border-radius:8px; border:none; }
+        button { background:#0d6efd; color:white; cursor:pointer; }
+        #box { max-width:400px; margin:auto; background:#112233; padding:20px; border-radius:10px; }
+    </style>
+</head>
+<body>
+
+<div id="box">
+    <h2>تسجيل الدخول عبر Telegram</h2>
+    <p>اكتب رقم الهاتف:</p>
+
+    <input id="phone" placeholder="+201234567890">
+
+    <button onclick="sendCode()">إرسال الكود</button>
+
+    <div id="result" style="margin-top:20px;"></div>
+</div>
+
+<script>
+async function sendCode(){
+    const phone = document.getElementById("phone").value;
+
+    const res = await fetch("/send_code", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({ phone })
+    });
+
+    const data = await res.json();
+    if(!data.ok) return alert("Error");
+
+    const link = data.link;
+    const token = data.token;
+
+    document.getElementById("result").innerHTML = `
+        <p>اضغط هنا لفتح البوت:</p>
+        <a href="${link}" target="_blank" style="color:#4dd0ff">${link}</a>
+        <p>بعد ما تفتح البوت، استنّى لحظة…</p>
+        <p id="status">جاري التأكد...</p>
+    `;
+
+    checkStatus(token);
+}
+
+async function checkStatus(token){
+    const res = await fetch("/check/" + token);
+    const data = await res.json();
+
+    if(data.verified){
+        document.getElementById("status").innerText =
+             "✔ تسجيل الدخول تم — أهلاً @" + data.telegram_username;
+        return;
+    }
+
+    setTimeout(()=>checkStatus(token), 2000);
+}
+</script>
+
+</body>
+</html>
+

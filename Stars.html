@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Buy Telegram Stars</title>
+
+    <style>
+        body {
+            background: #0d2033;
+            font-family: Arial;
+            color: white;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: auto;
+        }
+
+        #username {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: none;
+            outline: none;
+        }
+
+        .package-card {
+            background: #14395c;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            transition: 0.2s ease;
+            cursor: pointer;
+        }
+
+        .package-card.active {
+            background: #1e4d74;
+            border: 2px solid #fff;
+            transform: scale(1.03);
+        }
+
+        .package-amount {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .package-price {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .package-btn {
+            background: #ffb800;
+            color: black;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Buy Telegram Stars ⭐</h2>
+
+    <input id="username" type="text" placeholder="Enter Telegram Username">
+
+    <div id="packages"></div>
+
+</div>
+
+<script>
+
+    // Star Packages Data
+    const starPackages = [
+        { amount: 50, price: 0.99, currency: '$' },
+        { amount: 100, price: 1.99, currency: '$' },
+        { amount: 500, price: 9.99, currency: '$' },
+        { amount: 1000, price: 19.99, currency: '$' },
+        { amount: 5000, price: 99.99, currency: '$' },
+        { amount: 10000, price: 199.99, currency: '$' }
+    ];
+
+    // Initialize packages
+    document.addEventListener('DOMContentLoaded', function() {
+        renderPackages();
+        setupEventListeners();
+    });
+
+    // Render packages
+    function renderPackages() {
+        const packagesContainer = document.getElementById('packages');
+        packagesContainer.innerHTML = '';
+
+        starPackages.forEach((pkg, index) => {
+            const div = document.createElement('div');
+            div.className = 'package-card';
+            div.setAttribute('data-index', index);
+
+            div.innerHTML = `
+                <div class="package-amount">${pkg.amount}⭐</div>
+                <div class="package-price">${pkg.currency}${pkg.price}</div>
+                <button class="package-btn" data-index="${index}">Buy</button>
+            `;
+
+            packagesContainer.appendChild(div);
+        });
+    }
+
+    // Events
+    function setupEventListeners() {
+
+        // 1) active click
+        document.getElementById("packages").addEventListener("click", function(e) {
+            let card = e.target.closest(".package-card");
+            if (!card) return;
+
+            document.querySelectorAll(".package-card").forEach(c => c.classList.remove("active"));
+            card.classList.add("active");
+        });
+
+        // 2) Buy button
+        document.getElementById("packages").addEventListener("click", function(e) {
+            if (e.target.classList.contains("package-btn")) {
+                handleBuy(e.target);
+            }
+        });
+    }
+
+    // Buy button logic
+    function handleBuy(button) {
+        const index = button.getAttribute('data-index');
+        const pkg = starPackages[index];
+        const username = document.getElementById('username').value;
+
+        if (!username.trim()) {
+            alert('Please enter a Telegram username');
+            return;
+        }
+
+        proceedToPayment(username, pkg.amount, pkg.price);
+    }
+
+    // Redirect
+    function proceedToPayment(username, amount, price) {
+        window.location.href =
+            `payment.html?username=${username}&amount=${amount}&price=${price}`;
+    }
+
+</script>
+
+</body>
+</html>
+
